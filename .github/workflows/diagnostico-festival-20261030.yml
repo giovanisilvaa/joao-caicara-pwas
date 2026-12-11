@@ -51,3 +51,5 @@ jobs:
           const festivalTables=Object.entries(tables||{}).flatMap(([mesa,t])=>(Array.isArray(t?.itens)?t.itens:[]).filter(x=>[9304,9323,9324,9302,9301,9303].includes(Number(x?.produtoOriginalId??x?.id))).map(x=>({mesa,id:x.produtoOriginalId??x.id,qtd:x.qtd,enviado:x.enviado,rascunho:x.rascunho,somenteCobranca:x.somenteCobranca,somenteCobrancaRodizio:x.somenteCobrancaRodizio})));
           console.log('MODALITIES_IN_OPEN_TABLES',JSON.stringify(festivalTables));
           JS
+
+# Conferir fila de impressão automática em 11/12/2026.
