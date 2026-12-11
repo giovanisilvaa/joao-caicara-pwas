@@ -1,4 +1,4 @@
-name: Cadastrar sete bebidas 2026-12-11
+name: Cadastrar oito bebidas 2026-12-11
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
           path: ${{ runner.temp }}/menu-bebidas/
           retention-days: 30
           if-no-files-found: error
-      - name: Apply conditional update and verify all seven beverages
+      - name: Apply conditional update and verify all eight beverages
         shell: bash
         run: |
           set -euo pipefail

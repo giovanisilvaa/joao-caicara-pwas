@@ -10,7 +10,8 @@ export const additions = [
   [9340, 'Petra Long Neck', 9, 'cervejas'],
   [9341, 'Black Zero', 11, 'cervejas'],
   [9342, 'Energético Lata', 12, 'aguas_refrigerantes'],
-  [9343, 'Cachaça', 8, 'destilados']
+  [9343, 'Cachaça', 8, 'destilados'],
+  [9344, 'Balde Petra 5und.', 60, 'cervejas']
 ].map(([id, nome, preco, categoria]) => ({ id, nome, preco, categoria, setor: 'bar', ativo: true, favorito: false, servePara2: false }));
 
 export function transform(source) {
@@ -76,10 +77,10 @@ async function main() {
   if (!plan.etag || plan.count !== expected.count || !isDeepStrictEqual(after, expected.result)) throw new Error('Plano inválido.');
   if (plan.count) await request({ method: 'PUT', headers: { 'If-Match': plan.etag, 'Content-Type': 'application/json' }, body: JSON.stringify(after) });
   const saved = await (await request()).json();
-  if (transform(saved).count) throw new Error('Verificação das sete bebidas falhou.');
+  if (transform(saved).count) throw new Error('Verificação das oito bebidas falhou.');
   for (const [key, item] of Object.entries(before)) {
     if (!isDeepStrictEqual(item, saved[key])) throw new Error(`Registro anterior divergente: ${key}.`);
   }
-  console.log('Sete bebidas conferidas e registros anteriores preservados.');
+  console.log('Oito bebidas conferidas e registros anteriores preservados.');
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
