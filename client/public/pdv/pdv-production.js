@@ -117,8 +117,46 @@
     document.getElementById('prod-itens').innerHTML = htmlItens(itens);
   }
 
-  function imprimirAgora() {
+  function aguardarImpressaoNavegador() {
+    return new Promise((resolve, reject) => {
+      let iniciou = false;
+      let timer;
+      const limpar = () => {
+        clearTimeout(timer);
+        window.removeEventListener('beforeprint', antes);
+        window.removeEventListener('afterprint', depois);
+      };
+      const falhar = () => {
+        limpar();
+        const erro = new Error(iniciou
+          ? 'O navegador iniciou a impressão, mas não confirmou o término. Confira a impressora antes de reimprimir.'
+          : 'O navegador não iniciou a impressão automática. Confira os pedidos no painel de produção.');
+        erro.codigo = iniciou ? 'impressao_sem_conclusao' : 'impressao_bloqueada';
+        reject(erro);
+      };
+      const antes = () => {
+        iniciou = true;
+        clearTimeout(timer);
+        timer = setTimeout(falhar, 90000);
+      };
+      const depois = () => {
+        limpar();
+        if (iniciou) resolve();
+        else reject(new Error('O navegador encerrou a impressão sem iniciar o cupom.'));
+      };
+      window.addEventListener('beforeprint', antes);
+      window.addEventListener('afterprint', depois);
+      timer = setTimeout(falhar, 5000);
+      try { window.print(); }
+      catch (erro) { limpar(); reject(erro); }
+    });
+  }
+
+  function imprimirAgora(confirmarCiclo = false) {
     document.body.classList.add('print-mode-producao');
+    if (confirmarCiclo) {
+      return aguardarImpressaoNavegador().finally(() => document.body.classList.remove('print-mode-producao'));
+    }
     try {
       window.print();
     } finally {
@@ -154,15 +192,14 @@
     return container;
   }
 
-  function imprimirLote(documentos) {
+  function imprimirLote(documentos, confirmarCiclo = false) {
     const base = (documentos || []).filter(doc => doc && Array.isArray(doc.itens) && doc.itens.length);
     const lista = expandirDocumentosEspeciais(base);
     if (!lista.length) return;
     if (lista.length === 1) {
       const doc = lista[0];
       prepararImpressao(doc.setor, doc.numeroMesa ?? doc.mesa, doc.cliente, doc.itens, Boolean(doc.reimprimirTudo), doc.criadoEm, doc.titulo || '');
-      imprimirAgora();
-      return;
+      return imprimirAgora(confirmarCiclo);
     }
 
     const container = garantirEstruturaLote();
@@ -184,6 +221,12 @@
     }).join('');
 
     document.body.classList.add('print-mode-producao-lote');
+    if (confirmarCiclo) {
+      return aguardarImpressaoNavegador().finally(() => {
+        document.body.classList.remove('print-mode-producao-lote');
+        container.innerHTML = '';
+      });
+    }
     try {
       window.print();
     } finally {
@@ -261,7 +304,7 @@
         if (grupo.itens.length) documentos.push({ setor, numeroMesa, cliente, itens: grupo.itens, criadoEm, ...(grupo.titulo ? { titulo: grupo.titulo } : {}) });
       });
     }
-    imprimirLote(documentos);
+    return imprimirLote(documentos);
   }
   window.enviarProducaoCompletaPdv = async function enviarProducaoCompletaPdv() {
     if (!mesaAtualSelecionada) return alert('Selecione uma mesa!');
@@ -306,7 +349,7 @@
         return alert('A mesa está concluindo outra operação. Aguarde um instante e tente novamente.');
       }
       prepararImpressao(setor, numeroMesa, resultado.cliente, resultado.porSetor[setor] || [], false, resultado.criadoEm);
-      imprimirAgora();
+      await imprimirAgora();
     } catch (erro) {
       console.error('Falha ao confirmar produção:', erro);
       if (resultado?.reserva?.envioId) {

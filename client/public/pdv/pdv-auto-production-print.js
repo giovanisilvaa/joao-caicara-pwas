@@ -1,7 +1,7 @@
 /* Central autenticada de produção do PDV — recebe pedidos do garçom e imprime em lote na única impressora do caixa. */
 (() => {
-  if (window.PDV_AUTO_PRODUCTION_RUNTIME === 'v3') return;
-  window.PDV_AUTO_PRODUCTION_RUNTIME = 'v3';
+  if (window.PDV_AUTO_PRODUCTION_RUNTIME === 'v4') return;
+  window.PDV_AUTO_PRODUCTION_RUNTIME = 'v4';
 
   const fila = [];
   const emFila = new Set();
@@ -83,12 +83,12 @@
     await db.ref('/').update(atualizacoes);
   }
 
-  async function marcarLoteFalha(registros) {
+  async function marcarLoteFalha(registros, erro) {
     const agora = Date.now();
     const atualizacoes = {};
     registros.forEach(registro => {
       atualizacoes[`pedidosProducao/${registro.chave}/impressaoPdv`] = {
-        estado: 'falha', sessao, falhouEm: agora
+        estado: 'falha', sessao, falhouEm: agora, motivo: String(erro?.codigo || 'erro_impressao')
       };
     });
     try { await db.ref('/').update(atualizacoes); } catch (_) {}
@@ -123,7 +123,7 @@
       if (!window.PdvProducao?.imprimirLote) {
         throw new Error('Runtime de impressão em lote ainda não disponível.');
       }
-      window.PdvProducao.imprimirLote(documentosDoLote(assumidos));
+      await window.PdvProducao.imprimirLote(documentosDoLote(assumidos), true);
       await marcarLoteImpresso(assumidos);
       for (const registro of assumidos) {
         try {
@@ -137,7 +137,7 @@
         } catch (_) {}
       }
     } catch (erro) {
-      await marcarLoteFalha(assumidos);
+      await marcarLoteFalha(assumidos, erro);
       throw erro;
     }
   }
@@ -151,13 +151,30 @@
   }
 
   async function processarFila() {
-    if (processando || !fila.length) return;
+    if (processando || !fila.length || document.visibilityState === 'hidden') return;
     processando = true;
     const loteAtual = fila.splice(0, fila.length);
     try {
       await imprimirLoteFila(loteAtual);
     } catch (erro) {
       console.error('Falha ao imprimir lote do garçom no PDV:', erro);
+      let aviso = document.getElementById('pdv-auto-print-error');
+      if (!aviso) {
+        aviso = document.createElement('div');
+        aviso.id = 'pdv-auto-print-error';
+        aviso.setAttribute('role', 'alert');
+        aviso.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;z-index:6000;padding:16px;background:#fff0e4;color:#762b1b;border:2px solid #a33;border-radius:10px';
+        const texto = document.createElement('p');
+        texto.textContent = erro.message;
+        const botao = document.createElement('button');
+        botao.textContent = 'Conferir pedidos de produção';
+        botao.onclick = () => {
+          if (typeof abrirPainelProducaoAlertado === 'function') abrirPainelProducaoAlertado();
+          aviso.remove();
+        };
+        aviso.append(texto, botao);
+        document.body.appendChild(aviso);
+      }
     } finally {
       loteAtual.forEach(registro => emFila.delete(registro.chave));
       processando = false;
@@ -213,6 +230,10 @@
     refProducao.on('child_added', onChildAdded, erro => console.error('Falha na fila autenticada de produção:', erro));
     conectado = true;
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && fila.length) agendarProcessamento();
+  });
 
   function iniciar() {
     if (typeof firebase === 'undefined' || typeof db === 'undefined' || !db) return;
