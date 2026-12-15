@@ -33,23 +33,34 @@ jobs:
             if(!response.ok) throw new Error('Read HTTP '+response.status);
             return response.json();
           }
-          const orders=await read('/pedidosProducao.json?orderBy=%22%24key%22&limitToLast=150');
+          const orders=await read('/pedidosProducao.json?orderBy=%22%24key%22&limitToLast=700');
           const rows=Object.entries(orders||{}).map(([key,p])=>({
-            key, criadoEm:p.criadoEm,mesa:p.mesa,tipo:p.tipo,origem:p.origem,modalidade:p.rodizioOrigemId,
-            titulo:p.titulo,subSetor:p.subSetor,status:p.status,itens:Array.isArray(p.itens)?p.itens.length:0,
+            key,criadoEm:p.criadoEm,mesa:p.mesa,origem:p.origem,tipo:p.tipo,status:p.status,
             impresso:!!(p.impressoEm||p.impressoNoPdv||p.impressaoPdv?.estado==='impresso'),
-            impressao:p.impressaoPdv?.estado,iniciadoEm:p.impressaoPdv?.iniciadoEm,
-            itemIds:(Array.isArray(p.itens)?p.itens:[]).map(x=>x.id).slice(0,30)
+            impressao:p.impressaoPdv?.estado,motivo:p.impressaoPdv?.motivo,
+            sessao:p.impressaoPdv?.sessao,iniciadoEm:p.impressaoPdv?.iniciadoEm,
+            falhouEm:p.impressaoPdv?.falhouEm,impressoEm:p.impressoEm,
+            cancelamento:p.impressaoCancelamentoPdv?.estado,
+            cancelamentoEm:p.cancelamentoImpressoEm,itens:Array.isArray(p.itens)?p.itens.length:0
           })).sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0));
-          const recent=rows.filter(p=>Date.now()-Number(p.criadoEm||0)<24*3600000);
-          console.log('SUMMARY',JSON.stringify({now:Date.now(),sample:rows.length,recent:recent.length,
-            pendingRecent:recent.filter(p=>!p.impresso).length,
-            festival:recent.filter(p=>p.modalidade===9304).length,
-            festivalPending:recent.filter(p=>p.modalidade===9304&&!p.impresso).length}));
-          console.log('ORDERS',JSON.stringify(rows.slice(0,60)));
-          const tables=await read('/mesas.json');
-          const festivalTables=Object.entries(tables||{}).flatMap(([mesa,t])=>(Array.isArray(t?.itens)?t.itens:[]).filter(x=>[9304,9323,9324,9302,9301,9303].includes(Number(x?.produtoOriginalId??x?.id))).map(x=>({mesa,id:x.produtoOriginalId??x.id,qtd:x.qtd,enviado:x.enviado,rascunho:x.rascunho,somenteCobranca:x.somenteCobranca,somenteCobrancaRodizio:x.somenteCobrancaRodizio})));
-          console.log('MODALITIES_IN_OPEN_TABLES',JSON.stringify(festivalTables));
+          const grupos={};
+          for(const p of rows){
+            const dia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(Number(p.criadoEm)||0);
+            const g=grupos[dia]??={total:0,garcom:0,pendentesGarcom:0,falhas:0,processando:0,motivos:{}};
+            g.total++;
+            if(p.origem==='garcom'){g.garcom++;if(!p.impresso)g.pendentesGarcom++;}
+            if(p.impressao==='falha'){g.falhas++;g.motivos[p.motivo||'sem_motivo']=(g.motivos[p.motivo||'sem_motivo']||0)+1;}
+            if(p.impressao==='processando')g.processando++;
+          }
+          console.log('PRINT_AUDIT_SUMMARY',JSON.stringify({now:Date.now(),sample:rows.length,grupos}));
+          console.log('PRINT_AUDIT_PENDING',JSON.stringify(rows.filter(p=>p.origem==='garcom'&&!p.impresso)));
+          console.log('PRINT_AUDIT_RECENT',JSON.stringify(rows.slice(0,90)));
+          const sales=await read('/vendas.json?orderBy=%22%24key%22&limitToLast=150');
+          const summaries=Object.values(sales||{}).filter(p=>p.imprimirFechamentoNoPdv||p.origem==='garcom').map(p=>({
+            mesa:p.mesa,criadoEm:p.criadoEm,estado:p.impressaoFechamentoPdv?.estado,
+            iniciadoEm:p.impressaoFechamentoPdv?.iniciadoEm,concluidoEm:p.impressaoFechamentoPdv?.concluidoEm
+          }));
+          console.log('PRINT_AUDIT_CLOSINGS',JSON.stringify(summaries));
           JS
 
 # Conferir fila de impressão automática em 11/12/2026.
