@@ -1,0 +1,389 @@
+[
+  {
+    "id": 115,
+    "nome": "Mandioca + Batata + Camarão",
+    "categoria": "combos_praia",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 120,
+    "novo": 125
+  },
+  {
+    "id": 116,
+    "nome": "Mandioca + Batata + Peixe",
+    "categoria": "combos_praia",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 105,
+    "novo": 125
+  },
+  {
+    "id": 117,
+    "nome": "Mandioca + Batata + Carne",
+    "categoria": "combos_praia",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 105,
+    "novo": 125
+  },
+  {
+    "id": 24,
+    "nome": "Peixe do Dia à Camponesa",
+    "categoria": "peixe_epoca",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 175,
+    "novo": 185
+  },
+  {
+    "id": 27,
+    "nome": "Peixe do Dia com Legumes",
+    "categoria": "peixe_epoca",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 165,
+    "novo": 175
+  },
+  {
+    "id": 28,
+    "nome": "Peixe do Dia com Molho de Camarão",
+    "categoria": "peixe_epoca",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 175,
+    "novo": 185
+  },
+  {
+    "id": 29,
+    "nome": "Peixe do Dia com Molho Rosé e Fritas",
+    "categoria": "peixe_epoca",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 145,
+    "novo": 165
+  },
+  {
+    "id": 30,
+    "nome": "Badejo à Camponesa",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 31,
+    "nome": "Badejo à Moda do Chefe",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 275
+  },
+  {
+    "id": 32,
+    "nome": "Badejo à La Meunière",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 33,
+    "nome": "Badejo ao Gratin",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 275
+  },
+  {
+    "id": 34,
+    "nome": "Badejo com Legumes",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 35,
+    "nome": "Badejo com Molho de Camarão",
+    "categoria": "file_badejo",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 36,
+    "nome": "Salmão com Legumes",
+    "categoria": "salmao",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 245,
+    "novo": 265
+  },
+  {
+    "id": 37,
+    "nome": "Salmão à Marinheira",
+    "categoria": "salmao",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 245,
+    "novo": 265
+  },
+  {
+    "id": 38,
+    "nome": "Peixe com Molho de Camarão",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 145,
+    "novo": 165
+  },
+  {
+    "id": 39,
+    "nome": "Peixe com Fritas e Molho Rosé",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 135,
+    "novo": 155
+  },
+  {
+    "id": 40,
+    "nome": "Filé de Peixe com Legumes",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 145,
+    "novo": 165
+  },
+  {
+    "id": 41,
+    "nome": "Moqueca de Peixe",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 230,
+    "novo": 255
+  },
+  {
+    "id": 43,
+    "nome": "Azul Marinho",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 275,
+    "novo": 295
+  },
+  {
+    "id": 45,
+    "nome": "Camarão à Grega",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 280,
+    "novo": 290
+  },
+  {
+    "id": 46,
+    "nome": "Camarão à Baiana",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 280,
+    "novo": 290
+  },
+  {
+    "id": 47,
+    "nome": "Moqueca de Camarão Grande",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 280,
+    "novo": 290
+  },
+  {
+    "id": 48,
+    "nome": "Bobó de Camarão Grande",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 280,
+    "novo": 290
+  },
+  {
+    "id": 122,
+    "nome": "Baiacu à Caiçara",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 123,
+    "nome": "Baiacu à La Meunière",
+    "categoria": "peixes_camaroes",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 255,
+    "novo": 265
+  },
+  {
+    "id": 52,
+    "nome": "Risoto de Camarão Grande",
+    "categoria": "massas_risotos",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 280,
+    "novo": 285
+  },
+  {
+    "id": 9319,
+    "nome": "Água sem gás",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 5,
+    "novo": 6
+  },
+  {
+    "id": 9320,
+    "nome": "Água com gás",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 5,
+    "novo": 6
+  },
+  {
+    "id": 9312,
+    "nome": "coca cola",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 9,
+    "novo": 10
+  },
+  {
+    "id": 9313,
+    "nome": "coca cola zero",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 9,
+    "novo": 10
+  },
+  {
+    "id": 9314,
+    "nome": "Guaraná",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 9,
+    "novo": 10
+  },
+  {
+    "id": 9315,
+    "nome": "Guaraná zero",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 9,
+    "novo": 10
+  },
+  {
+    "id": 9316,
+    "nome": "Soda",
+    "categoria": "aguas_refrigerantes",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 9,
+    "novo": 10
+  },
+  {
+    "id": 107,
+    "nome": "Suco de Polpa com Leite · 400 ml",
+    "categoria": "sucos",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 18,
+    "novo": 20
+  },
+  {
+    "id": 108,
+    "nome": "Suco de Polpa com Leite · 600 ml",
+    "categoria": "sucos",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 23,
+    "novo": 25
+  },
+  {
+    "id": 9340,
+    "nome": "Petra Long Neck",
+    "categoria": "cervejas",
+    "setor": "bar",
+    "ativo": true,
+    "anterior": 12,
+    "novo": 11
+  },
+  {
+    "id": 300,
+    "nome": "Sequência Especial Caiçara",
+    "categoria": "sushi",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 185,
+    "novo": 195
+  },
+  {
+    "id": 301,
+    "nome": "Combinado Individual · 20 peças",
+    "categoria": "sushi",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 95,
+    "novo": 105
+  },
+  {
+    "id": 302,
+    "nome": "Combinado Pé na Areia · 44 peças",
+    "categoria": "sushi",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 245,
+    "novo": 265
+  },
+  {
+    "id": 303,
+    "nome": "Combinado Beira a Mar · 64 peças",
+    "categoria": "sushi",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 380,
+    "novo": 395
+  },
+  {
+    "id": 304,
+    "nome": "Combinado Mix de Peixes · 42 peças",
+    "categoria": "sushi",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 265,
+    "novo": 275
+  },
+  {
+    "id": 9350,
+    "nome": "arroz branco",
+    "categoria": "acompanhamentos",
+    "setor": "cozinha",
+    "ativo": true,
+    "anterior": 15,
+    "novo": 22
+  }
+]
