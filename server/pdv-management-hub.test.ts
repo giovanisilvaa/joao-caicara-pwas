@@ -8,10 +8,10 @@ const html = read('client/public/pdv/index.html');
 
 describe('modo operacional privado do PDV', () => {
   it('substitui a antiga central Gestão por uma camada de privacidade operacional', () => {
-    expect(privacy).toContain("window.PDV_MANAGEMENT_HUB_RUNTIME === 'v2'");
-    expect(privacy).toContain("window.PDV_MANAGEMENT_HUB_RUNTIME = 'v2'");
+    expect(privacy).toContain("window.PDV_MANAGEMENT_HUB_RUNTIME === 'v3'");
+    expect(privacy).toContain("window.PDV_MANAGEMENT_HUB_RUNTIME = 'v3'");
     expect(privacy).toContain('window.PdvPrivacidadeOperacional = Object.freeze');
-    expect(privacy).toContain("runtime: 'v2'");
+    expect(privacy).toContain("runtime: 'v3'");
     expect(privacy).toContain('get financeiroVisivel() { return false; }');
   });
 
@@ -57,14 +57,15 @@ describe('modo operacional privado do PDV', () => {
     expect(privacy).not.toContain('especieEsperada');
   });
 
-  it('exige reautenticação administrativa antes de abrir ou encerrar a sessão', () => {
+  it('exige validação administrativa e recupera o login ausente antes de abrir ou encerrar a sessão', () => {
     expect(privacy).toContain("const ADMIN_EMAIL = 'adm@acesso.joaocaicara.app'");
     expect(privacy).toContain('const DESBLOQUEIO_MS = 60 * 1000');
     expect(privacy).toContain('EmailAuthProvider');
     expect(privacy).toContain('provider.credential(ADMIN_EMAIL, senha)');
-    expect(privacy).toContain('await user.reauthenticateWithCredential(credencial)');
+    expect(privacy).toContain('await user.reauthenticateWithCredential(provider.credential(ADMIN_EMAIL, senha))');
+    expect(privacy).toContain('await autenticarAdministrador(senha)');
     expect(privacy).toContain('desbloqueadoAte = Date.now() + DESBLOQUEIO_MS');
-    expect(privacy).not.toContain('signInWithEmailAndPassword');
+    expect(privacy).toContain('await firebaseAuth.signInWithEmailAndPassword(ADMIN_EMAIL, senha)');
     expect(privacy).not.toContain('localStorage');
   });
 
@@ -85,9 +86,9 @@ describe('modo operacional privado do PDV', () => {
   });
 
   it('continua sendo carregado pelo service worker já existente', () => {
-    expect(sw).toContain("const MANAGEMENT_HUB_ASSET = '/pdv/management-hub-v1.js?v=1'");
+    expect(sw).toContain("const MANAGEMENT_HUB_ASSET = '/pdv/management-hub-v1.js?v=2'");
     expect(sw).toContain('MANAGEMENT_HUB_ASSET');
     expect(sw).toContain("if (!html.includes('/pdv/management-hub-v1.js'))");
-    expect(sw).toContain('<script src="/pdv/management-hub-v1.js?v=1"></script>');
+    expect(sw).toContain('<script src="/pdv/management-hub-v1.js?v=2"></script>');
   });
 });
