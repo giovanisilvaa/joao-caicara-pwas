@@ -662,13 +662,8 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // ⚠️ Troque esse PIN pelo combinado com a equipe (é só uma trava simples de tela;
-        // a segurança de verdade está nas Regras do Firebase, que exigem login pra ler/escrever os dados).
-        firebase.auth().signInAnonymously().catch((erro) => {
-            console.error('Erro ao autenticar no Firebase:', erro);
-            const statusEl = document.getElementById('status-conexao');
-            if (statusEl) statusEl.innerText = 'erro de login';
-        });
+        // O PDV usa exclusivamente a conta administrativa autenticada.
+        // Não iniciar uma sessão anônima que substitua o login persistido.
 
         let firebaseConectadoPdv = false;
         function atualizarStatusConexaoPdv(texto, estado = '') {
@@ -2080,5 +2075,9 @@
     </script>
 
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/pdv/service-worker.js', {scope: '/pdv/'})); }</script>
+<script src="/auth-session-isolation.js?v=20"></script>
+<script src="/pdv/access-control.js?v=31"></script>
+<script src="/pdv/admin-login.js?v=34"></script>
+<script src="/pdv/access-diagnostics.js?v=32"></script>
 </body>
 </html>
