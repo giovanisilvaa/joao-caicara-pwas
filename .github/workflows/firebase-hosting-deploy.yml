@@ -45,7 +45,7 @@ jobs:
         if: env.GESTAO_HOSTING_ONLY == 'true'
         shell: bash
         env:
-          PRINT_CYCLE_RELEASE: ${{ contains(github.event.head_commit.message, '[pdv-print-cycle]') }}
+          PDV_RUNTIME_RELEASE: ${{ contains(github.event.head_commit.message, '[pdv-print-cycle]') || contains(github.event.head_commit.message, '[pdv-auth-recovery]') }}
         run: |
           set -euo pipefail
           git diff --exit-code 3f17361139c800f298c62da8625d98359eddc3f2 HEAD -- firebase.json client/public \
@@ -57,9 +57,10 @@ jobs:
             ':(exclude)client/public/cardapio/cardapio.css' \
             ':(exclude)client/public/pdv/pdv-production.js' \
             ':(exclude)client/public/pdv/pdv-auto-production-print.js' \
+            ':(exclude)client/public/pdv/management-hub-v1.js' \
             ':(exclude)client/public/pdv/service-worker.js'
           for path in pdv/service-worker.js garcom/service-worker.js menu-order-options.js; do
-            if [[ "$path" == pdv/service-worker.js && "$PRINT_CYCLE_RELEASE" == true ]]; then continue; fi
+            if [[ "$path" == pdv/service-worker.js && "$PDV_RUNTIME_RELEASE" == true ]]; then continue; fi
             curl --fail --silent --show-error --max-time 30 \
               "https://joaocaicaratradicao.web.app/${path}?verify=${GITHUB_SHA}" \
               -o "${RUNNER_TEMP}/gestao-live-file"
@@ -68,6 +69,9 @@ jobs:
 
       - name: Verify asynchronous production printing
         run: node --test scripts/print-cycle-20261211.test.mjs
+
+      - name: Verify administrative session recovery
+        run: node --test scripts/admin-session-20261229.test.mjs
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -213,6 +217,7 @@ jobs:
             return 1
           }
 
+          verificar_arquivo '/pdv/management-hub-v1.js' 'client/public/pdv/management-hub-v1.js'
           verificar_arquivo '/pdv/service-worker.js' 'client/public/pdv/service-worker.js'
           verificar_arquivo '/garcom/service-worker.js' 'client/public/garcom/service-worker.js'
           verificar_arquivo '/pwa-live-update.js' 'client/public/pwa-live-update.js'

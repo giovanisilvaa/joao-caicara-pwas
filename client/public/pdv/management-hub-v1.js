@@ -4,8 +4,8 @@
    controle de sessão sem valores, protegido por reautenticação administrativa. */
 (() => {
   if (!location.pathname.startsWith('/pdv/')) return;
-  if (window.PDV_MANAGEMENT_HUB_RUNTIME === 'v2') return;
-  window.PDV_MANAGEMENT_HUB_RUNTIME = 'v2';
+  if (window.PDV_MANAGEMENT_HUB_RUNTIME === 'v3') return;
+  window.PDV_MANAGEMENT_HUB_RUNTIME = 'v3';
 
   const ADMIN_EMAIL = 'adm@acesso.joaocaicara.app';
   const DESBLOQUEIO_MS = 60 * 1000;
@@ -13,6 +13,7 @@
   let agendado = false;
   let desbloqueadoAte = 0;
   let timerDesbloqueio = null;
+  let autenticandoSessao = false;
 
   const SELETORES_PRIVADOS = [
     '.header-actions .btn-history[onclick*="abrirModalHistorico"]',
@@ -282,7 +283,41 @@
     document.getElementById('pdv-sessao-operacional-btn')?.focus();
   }
 
+  async function autenticarAdministrador(senha) {
+    let timer;
+    const verificar = async () => {
+      if (window.FirebaseAuthSessionIsolationReady) await window.FirebaseAuthSessionIsolationReady;
+      const firebaseAuth = window.firebase?.auth?.();
+      if (!firebaseAuth) throw Object.assign(new Error('Autenticação indisponível'), { code: 'auth/unavailable' });
+      const user = firebaseAuth.currentUser;
+      const adminAtual = user && !user.isAnonymous && String(user.email || '').toLowerCase() === ADMIN_EMAIL;
+      let credencial;
+      if (adminAtual) {
+        const provider = window.firebase?.auth?.EmailAuthProvider;
+        if (!provider?.credential || typeof user.reauthenticateWithCredential !== 'function') throw Object.assign(new Error('Reautenticação indisponível'), { code: 'auth/unavailable' });
+        credencial = await user.reauthenticateWithCredential(provider.credential(ADMIN_EMAIL, senha));
+      } else {
+        if (typeof firebaseAuth.signInWithEmailAndPassword !== 'function') throw Object.assign(new Error('Login indisponível'), { code: 'auth/unavailable' });
+        credencial = await firebaseAuth.signInWithEmailAndPassword(ADMIN_EMAIL, senha);
+      }
+      const autenticado = credencial?.user;
+      if (!autenticado || autenticado.isAnonymous || String(autenticado.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        throw Object.assign(new Error('Conta administrativa não validada'), { code: 'auth/invalid-credential' });
+      }
+      return autenticado;
+    };
+    try {
+      return await Promise.race([
+        verificar(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Object.assign(new Error('Tempo de autenticação excedido'), { code: 'auth/timeout' })), 20000);
+        })
+      ]);
+    } finally { clearTimeout(timer); }
+  }
+
   async function reautenticar() {
+    if (autenticandoSessao) return;
     const msg = document.getElementById('pdv-sessao-operacional-msg');
     const senhaEl = document.getElementById('pdv-sessao-operacional-senha');
     const desbloquear = document.getElementById('pdv-sessao-operacional-desbloquear');
@@ -293,33 +328,42 @@
       return;
     }
 
+    autenticandoSessao = true;
     try {
-      const firebaseAuth = window.firebase?.auth?.();
-      const user = firebaseAuth?.currentUser || null;
-      const email = String(user?.email || '').toLowerCase();
-      const provider = window.firebase?.auth?.EmailAuthProvider;
-      if (!user || email !== ADMIN_EMAIL || !provider?.credential || typeof user.reauthenticateWithCredential !== 'function') {
-        throw new Error('Sessão administrativa indisponível');
-      }
       if (desbloquear) { desbloquear.disabled = true; desbloquear.textContent = 'Verificando…'; }
       if (msg) msg.textContent = '';
-      const credencial = provider.credential(ADMIN_EMAIL, senha);
-      await user.reauthenticateWithCredential(credencial);
+      await autenticarAdministrador(senha);
+      // Only Firebase's successful authentication reaches this point.
+      if (window.PdvAcesso?.aplicarPerfilAutenticado) window.PdvAcesso.aplicarPerfilAutenticado('administrador', 'firebase-auth-adm');
+      const indicador = document.getElementById('usuario-logado-pdv');
+      if (indicador) indicador.textContent = 'Administrador';
+      if (typeof refletirStatusConexaoPdv === 'function') refletirStatusConexaoPdv();
+      const overlay = document.getElementById('pdv-sessao-operacional-overlay');
+      if (overlay?.style.display !== 'flex') return;
       desbloqueadoAte = Date.now() + DESBLOQUEIO_MS;
       const acao = document.getElementById('pdv-sessao-operacional-acao');
       if (acao) acao.hidden = false;
       if (senhaEl) senhaEl.value = '';
-      if (msg) msg.textContent = 'Acesso administrativo liberado por até 60 segundos.';
+      if (msg) msg.textContent = 'Login confirmado. Acesso administrativo liberado por até 60 segundos.';
+      if (timerDesbloqueio) clearTimeout(timerDesbloqueio);
       timerDesbloqueio = setTimeout(() => {
         limparDesbloqueio();
         const aviso = document.getElementById('pdv-sessao-operacional-msg');
         if (aviso) aviso.textContent = 'Acesso bloqueado novamente.';
       }, DESBLOQUEIO_MS);
     } catch (erro) {
-      console.warn('Falha ao reautenticar controle de sessão:', erro);
+      console.warn('Falha ao autenticar controle de sessão:', erro?.code || 'auth/error');
       limparDesbloqueio();
-      if (msg) msg.textContent = 'Senha administrativa inválida ou sessão indisponível.';
+      const codigo = String(erro?.code || '');
+      if (msg) msg.textContent = /timeout|network-request-failed/.test(codigo)
+        ? 'Não houve resposta de autenticação. Confira a internet do caixa e tente novamente.'
+        : codigo.includes('too-many-requests')
+          ? 'Muitas tentativas de login. Aguarde um pouco antes de tentar novamente.'
+          : codigo.includes('unavailable')
+            ? 'O serviço de login ainda não carregou. Atualize a página sem limpar os dados.'
+            : 'Não foi possível validar a senha administrativa. Confira a senha e tente novamente.';
     } finally {
+      autenticandoSessao = false;
       if (desbloquear) { desbloquear.disabled = false; desbloquear.textContent = 'Desbloquear'; }
     }
   }
@@ -387,7 +431,7 @@
   else iniciar();
 
   window.PdvPrivacidadeOperacional = Object.freeze({
-    runtime: 'v2',
+    runtime: 'v3',
     aplicar: aplicarPrivacidade,
     abrirSessao,
     fecharSessao,

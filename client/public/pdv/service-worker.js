@@ -1,4 +1,4 @@
-const CACHE_NAME = 'joao-caicara-pdv-v28-report-v29-live-v30-print-v31-menu-v32-half-v33-cancel-v34-staged-v35-transfer-v36-reports-v37-checkoutprint-v38-comanda-v39-visible-v40-native-v41-view-v42-sales-v43-cashsession-v44-sushi-v45-cashhub-v46-management-v47-specialseq-v48-rodiziosushi-v49-idlefix-v50-rodiziotitle-v51-close-v52-tables-v53-duplinha-v55-festival-v56-printcycle';
+const CACHE_NAME = 'joao-caicara-pdv-v28-report-v29-live-v30-print-v31-menu-v32-half-v33-cancel-v34-staged-v35-transfer-v36-reports-v37-checkoutprint-v38-comanda-v39-visible-v40-native-v41-view-v42-sales-v43-cashsession-v44-sushi-v45-cashhub-v46-management-v47-specialseq-v48-rodiziosushi-v49-idlefix-v50-rodiziotitle-v51-close-v52-tables-v53-duplinha-v55-festival-v56-printcycle-v57-authrecovery';
 const AUTH_SESSION_ASSET = '/auth-session-isolation.js?v=20';
 const MESA_ATOMIC_ASSET = '/mesa-atomic.js?v=38';
 const MESA_CONCURRENCY_ASSET = '/pdv/' + 'mesa-concurrency.js?v=40';
@@ -22,7 +22,7 @@ const RUNTIME_GUARD_ASSET = '/pdv/' + 'runtime-guard.js?v=40';
 const DAILY_SALES_REPORT_ASSET = '/pdv/' + 'daily-sales-report.js?v=29';
 const REPORT_DASHBOARD_ASSET = '/pdv/report-dashboard-v1.js?v=1';
 const CASH_HUB_ASSET = '/pdv/cash-hub-v1.js?v=1';
-const MANAGEMENT_HUB_ASSET = '/pdv/management-hub-v1.js?v=1';
+const MANAGEMENT_HUB_ASSET = '/pdv/management-hub-v1.js?v=2';
 const PRINT_HEALTH_ASSET = '/pdv/' + 'pdv-print-health.js?v=1';
 const COMANDA_VISIBLE_ASSET = '/pdv/comanda-visible-v2.js?v=4';
 const LIVE_UPDATE_ASSET = '/pwa-live-update.js?v=1';
@@ -69,7 +69,8 @@ const respostaHtmlComHotfix = async (response) => {
   if (!html.includes('/pdv/daily-sales-report.js')) html = html.replace('</body>', '<script src="/pdv/daily-sales-report.js?v=29"></script></body>');
   if (!html.includes('/pdv/report-dashboard-v1.js')) html = html.replace('</body>', '<script src="/pdv/report-dashboard-v1.js?v=1"></script></body>');
   if (!html.includes('/pdv/cash-hub-v1.js')) html = html.replace('</body>', '<script src="/pdv/cash-hub-v1.js?v=1"></script></body>');
-  if (!html.includes('/pdv/management-hub-v1.js')) html = html.replace('</body>', '<script src="/pdv/management-hub-v1.js?v=1"></script></body>');
+  html = html.replaceAll('management-hub-v1.js?v=1', 'management-hub-v1.js?v=2');
+  if (!html.includes('/pdv/management-hub-v1.js')) html = html.replace('</body>', '<script src="/pdv/management-hub-v1.js?v=2"></script></body>');
   if (!html.includes('/pwa-live-update.js')) html = html.replace('</body>', '<script src="/pwa-live-update.js?v=1"></script></body>');
   if (!html.includes('/pdv/comanda-visible-v2.js')) html = html.replace('</body>', '<script src="/pdv/comanda-visible-v2.js?v=4"></script></body>');
   const headers = new Headers(response.headers);
