@@ -19,10 +19,10 @@
       <label for="senha-atual">Senha atual</label>
       <input id="senha-atual" type="password" required autocomplete="current-password" maxlength="4096" autofocus>
       <label for="senha-nova">Nova senha</label>
-      <input id="senha-nova" type="password" required autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="ajuda-senha">
-      <small id="ajuda-senha">Use pelo menos 12 caracteres. Você pode usar uma frase longa, fácil de lembrar e difícil de adivinhar.</small>
+      <input id="senha-nova" type="password" required autocomplete="new-password" minlength="6" maxlength="128" aria-describedby="ajuda-senha">
+      <small id="ajuda-senha">Use pelo menos 6 caracteres.</small>
       <label for="senha-confirmacao">Confirme a nova senha</label>
-      <input id="senha-confirmacao" type="password" required autocomplete="new-password" minlength="12" maxlength="128">
+      <input id="senha-confirmacao" type="password" required autocomplete="new-password" minlength="6" maxlength="128">
       <label class="mostrar"><input id="mostrar-senhas" type="checkbox">Mostrar senhas</label>
       <button id="salvar-senha" type="submit">Salvar nova senha</button>
     </form>
@@ -35,6 +35,6 @@
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
-  <script type="module" src="/senha/trocar-senha.js?v=1"></script>
+  <script type="module" src="/senha/trocar-senha.js?v=2"></script>
 </body>
 </html>

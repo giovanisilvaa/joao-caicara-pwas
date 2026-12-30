@@ -12,7 +12,7 @@ function failure(code, changeStarted = false) {
 
 export function validatePasswords(currentPassword, newPassword, confirmation) {
   if (typeof currentPassword !== 'string' || !currentPassword) throw failure('password/current-required');
-  if (typeof newPassword !== 'string' || newPassword.trim().length < 12 || newPassword.length > 128) throw failure('password/length');
+  if (typeof newPassword !== 'string' || newPassword.trim().length < 6 || newPassword.length > 128) throw failure('password/length');
   if (newPassword !== confirmation) throw failure('password/mismatch');
   if (newPassword === currentPassword) throw failure('password/unchanged');
 }
@@ -60,7 +60,7 @@ export async function changePassword({ firebase, currentPassword, newPassword, c
 function messageFor(error) {
   const code = error.code;
   if (code === 'password/current-required') return 'Digite a senha atual.';
-  if (code === 'password/length') return 'Escolha uma nova senha com 12 a 128 caracteres.';
+  if (code === 'password/length') return 'Escolha uma nova senha com 6 a 128 caracteres.';
   if (code === 'password/mismatch') return 'A nova senha e a confirmação precisam ser iguais.';
   if (code === 'password/unchanged') return 'Escolha uma senha diferente da atual.';
   if (/invalid-credential|wrong-password|invalid-login-credentials|user-not-found/.test(code)) return 'Não foi possível confirmar a senha atual. Confira e tente novamente.';

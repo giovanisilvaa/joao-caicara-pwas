@@ -56,6 +56,12 @@ test('validates current password and changes only the fixed administrative accou
   assert.equal(f.firebase.apps[0].currentUser, f.defaultSession);
 });
 
+test('accepts a six-character replacement after confirming the current password', async () => {
+  const f = fixture();
+  await changePassword({ ...input(f), newPassword: 'Ax7Bq2', confirmation: 'Ax7Bq2' });
+  assert.deepEqual(f.calls.update, ['Ax7Bq2']);
+});
+
 test('mismatched, short or unchanged new passwords never authenticate or update anything', async () => {
   for (const patch of [{ confirmation: 'Different-value' }, { newPassword: 'short', confirmation: 'short' }, { newPassword: oldPassword, confirmation: oldPassword }, { currentPassword: '' }]) {
     const f = fixture();
