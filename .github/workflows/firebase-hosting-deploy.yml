@@ -59,6 +59,7 @@ jobs:
             ':(exclude)client/public/pdv/pdv-auto-production-print.js' \
             ':(exclude)client/public/pdv/index.html' \
             ':(exclude)client/public/entrar/index.html' \
+            ':(exclude)client/public/senha/**' \
             ':(exclude)client/public/pdv/management-hub-v1.js' \
             ':(exclude)client/public/pdv/service-worker.js'
           for path in pdv/service-worker.js garcom/service-worker.js menu-order-options.js; do
@@ -74,6 +75,9 @@ jobs:
 
       - name: Verify administrative session recovery
         run: node --test scripts/admin-session-20261229.test.mjs
+
+      - name: Verify self-service password change
+        run: node --test scripts/password-change-20261230.test.mjs
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -219,6 +223,8 @@ jobs:
             return 1
           }
 
+          verificar_arquivo '/senha/' 'client/public/senha/index.html'
+          verificar_arquivo '/senha/trocar-senha.js' 'client/public/senha/trocar-senha.js'
           verificar_arquivo '/entrar/' 'client/public/entrar/index.html'
           verificar_arquivo '/pdv/management-hub-v1.js' 'client/public/pdv/management-hub-v1.js'
           verificar_arquivo '/pdv/service-worker.js' 'client/public/pdv/service-worker.js'

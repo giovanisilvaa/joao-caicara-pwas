@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Trocar senha · João Caiçara</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#123e48;color:#173d45;font:16px system-ui,sans-serif;padding:20px}main{width:min(460px,100%);background:#fffdf8;border-radius:18px;padding:28px}h1{margin:0 0 10px;font-size:1.5rem}p,small{line-height:1.5;color:#52666b}label{display:block;font-weight:700;margin-top:16px}input,button{font:inherit;width:100%;padding:12px;margin-top:7px;border-radius:9px;border:1px solid #b7c9c5}input:focus,button:focus,a:focus{outline:3px solid #e3a951;outline-offset:3px}button{background:#0f4c5c;color:#fff;font-weight:700;cursor:pointer;margin-top:22px}button:disabled{opacity:.65;cursor:wait}.mostrar{display:flex;gap:8px;align-items:center;font-weight:400}.mostrar input{width:auto;margin:0}#resultado{min-height:24px;color:#a33c24;margin:16px 0}.sucesso{color:#176342!important}a{color:#0f4c5c;font-weight:700}small{display:block;margin-top:9px}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Trocar senha administrativa</h1>
+    <p>Conta do caixa: <strong>adm</strong></p>
+    <p>Faça a troca em um intervalo do atendimento. Outras sessões administrativas podem pedir login novamente.</p>
+    <form id="trocar-senha">
+      <label for="senha-atual">Senha atual</label>
+      <input id="senha-atual" type="password" required autocomplete="current-password" maxlength="4096" autofocus>
+      <label for="senha-nova">Nova senha</label>
+      <input id="senha-nova" type="password" required autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="ajuda-senha">
+      <small id="ajuda-senha">Use pelo menos 12 caracteres. Você pode usar uma frase longa, fácil de lembrar e difícil de adivinhar.</small>
+      <label for="senha-confirmacao">Confirme a nova senha</label>
+      <input id="senha-confirmacao" type="password" required autocomplete="new-password" minlength="12" maxlength="128">
+      <label class="mostrar"><input id="mostrar-senhas" type="checkbox">Mostrar senhas</label>
+      <button id="salvar-senha" type="submit">Salvar nova senha</button>
+    </form>
+    <p id="resultado" role="status" aria-live="polite"></p>
+    <div id="apos-troca" hidden>
+      <p>Volte à janela do caixa. Se ela pedir login, informe a nova senha.</p>
+      <a href="/entrar/" target="_blank" rel="noopener noreferrer">Abrir entrada do caixa</a>
+    </div>
+    <small>Digite as senhas somente nesta página. Não é necessário enviá-las por mensagem.</small>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+  <script type="module" src="/senha/trocar-senha.js?v=1"></script>
+</body>
+</html>
